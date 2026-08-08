@@ -59,7 +59,7 @@ const TechStack = () => {
           texts={texts}
           velocity={70}
           className="custom-scroll-text"
-          numCopies={4}
+          numCopies={2}
         />
       </div>
     </section>

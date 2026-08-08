@@ -1,17 +1,21 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { motion } from 'motion/react';
 import Navigation from './components/Navigation';
 import Hero from './sections/Hero';
-import About from './sections/About';
-import TechStack from './sections/TechStack';
-import Projects from './sections/Projects';
-import Education from './sections/Education';
-import Contact from './sections/Contact';
-import CaseStudyModal from './components/CaseStudyModal';
-import CvModal from './components/CvModal';
-import CertificateModal from './components/CertificateModal';
 import ToastNotification from './components/ToastNotification';
 import './App.css';
+
+// Lazy load heavy sections — only Hero loads immediately
+const About = lazy(() => import('./sections/About'));
+const TechStack = lazy(() => import('./sections/TechStack'));
+const Projects = lazy(() => import('./sections/Projects'));
+const Education = lazy(() => import('./sections/Education'));
+const Contact = lazy(() => import('./sections/Contact'));
+const CaseStudyModal = lazy(() => import('./components/CaseStudyModal'));
+const CvModal = lazy(() => import('./components/CvModal'));
+const CertificateModal = lazy(() => import('./components/CertificateModal'));
+
+
 
 function App() {
   const [selectedProject, setSelectedProject] = useState(null);
@@ -39,33 +43,37 @@ function App() {
       
       <main>
         <Hero onOpenCv={() => setIsCvOpen(true)} />
-        <TechStack />
-        <About />
-        <Projects onSelectProject={(project) => setSelectedProject(project)} />
-        <Education />
-        <Contact onToast={showToast} />
+        <Suspense fallback={null}>
+          <TechStack />
+          <About />
+          <Projects onSelectProject={(project) => setSelectedProject(project)} />
+          <Education />
+          <Contact onToast={showToast} />
+        </Suspense>
       </main>
 
-      {selectedProject && (
-        <CaseStudyModal 
-          project={selectedProject} 
-          onClose={() => setSelectedProject(null)} 
-        />
-      )}
+      <Suspense fallback={null}>
+        {selectedProject && (
+          <CaseStudyModal 
+            project={selectedProject} 
+            onClose={() => setSelectedProject(null)} 
+          />
+        )}
 
-      {isCvOpen && (
-        <CvModal 
-          onClose={() => setIsCvOpen(false)} 
-          onToast={showToast}
-        />
-      )}
+        {isCvOpen && (
+          <CvModal 
+            onClose={() => setIsCvOpen(false)} 
+            onToast={showToast}
+          />
+        )}
 
-      {selectedCert && (
-        <CertificateModal 
-          cert={selectedCert} 
-          onClose={() => setSelectedCert(null)} 
-        />
-      )}
+        {selectedCert && (
+          <CertificateModal 
+            cert={selectedCert} 
+            onClose={() => setSelectedCert(null)} 
+          />
+        )}
+      </Suspense>
 
       <ToastNotification 
         message={toastMessage} 

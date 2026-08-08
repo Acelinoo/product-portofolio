@@ -44,8 +44,8 @@ export default function Lanyard({
     <div className="lanyard-wrapper">
       <Canvas
         camera={{ position: position, fov: fov }}
-        dpr={[1, 3]}
-        gl={{ alpha: transparent, antialias: true, powerPreference: "high-performance" }}
+        dpr={[1, 1.5]}
+        gl={{ alpha: transparent, antialias: !isMobile, powerPreference: "high-performance", precision: "mediump" }}
         onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
       >
         <ambientLight intensity={Math.PI} />
@@ -61,28 +61,14 @@ export default function Lanyard({
         </Physics>
         <Environment blur={0.75}>
           <Lightformer
-            intensity={2.5}
+            intensity={2}
             color="white"
             position={[0, -1, 5]}
             rotation={[0, 0, Math.PI / 3]}
             scale={[100, 0.1, 1]}
           />
           <Lightformer
-            intensity={3.5}
-            color="white"
-            position={[-1, -1, 1]}
-            rotation={[0, 0, Math.PI / 3]}
-            scale={[100, 0.1, 1]}
-          />
-          <Lightformer
-            intensity={3.5}
-            color="white"
-            position={[1, 1, 1]}
-            rotation={[0, 0, Math.PI / 3]}
-            scale={[100, 0.1, 1]}
-          />
-          <Lightformer
-            intensity={12}
+            intensity={5}
             color="white"
             position={[-10, 0, 14]}
             rotation={[0, Math.PI / 2, Math.PI / 3]}
@@ -135,9 +121,9 @@ function Band({
     const baseMap = materials.base.map;
     if (!frontImage && !backImage) return baseMap;
 
-    // Use Ultra HD 4096px canvas size for maximum photo clarity
-    const W = 4096;
-    const H = 4096;
+    // Use 1024px canvas size for balanced quality and performance
+    const W = 1024;
+    const H = 1024;
 
     const canvas = document.createElement('canvas');
     canvas.width = W;
@@ -177,8 +163,8 @@ function Band({
     const composite = new THREE.CanvasTexture(canvas);
     composite.colorSpace = THREE.SRGBColorSpace;
     if (baseMap) composite.flipY = baseMap.flipY;
-    composite.anisotropy = 16;
-    composite.generateMipmaps = true;
+    composite.anisotropy = 4;
+    composite.generateMipmaps = false;
     composite.minFilter = THREE.LinearFilter;
     composite.magFilter = THREE.LinearFilter;
     composite.needsUpdate = true;
@@ -267,9 +253,8 @@ function Band({
             <mesh geometry={nodes.card.geometry}>
               <meshPhysicalMaterial
                 map={cardMap}
-                map-anisotropy={16}
-                clearcoat={isMobile ? 0 : 1}
-                clearcoatRoughness={0.15}
+                map-anisotropy={4}
+                clearcoat={0}
                 roughness={0.9}
                 metalness={0.8}
               />
@@ -284,7 +269,7 @@ function Band({
         <meshLineMaterial
           color="white"
           depthTest={false}
-          resolution={isMobile ? [1000, 2000] : [1000, 1000]}
+          resolution={isMobile ? [512, 1024] : [512, 512]}
           useMap
           map={texture}
           repeat={[-4, 1]}
