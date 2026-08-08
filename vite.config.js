@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   assetsInclude: ['**/*.glb'],
   build: {
-    minify: 'esbuild',
+    minify: 'oxc',
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
