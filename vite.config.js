@@ -10,12 +10,25 @@ export default defineConfig({
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-motion': ['motion'],
-          'vendor-three': ['three', '@react-three/fiber', '@react-three/drei'],
-          'vendor-physics': ['@react-three/rapier', '@dimforge/rapier3d-compat'],
-          'vendor-meshline': ['meshline'],
+        // Vite 8 (Rolldown) requires manualChunks as a function
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('@dimforge/rapier3d-compat') || id.includes('@react-three/rapier')) {
+              return 'vendor-physics';
+            }
+            if (id.includes('three') || id.includes('@react-three/fiber') || id.includes('@react-three/drei')) {
+              return 'vendor-three';
+            }
+            if (id.includes('meshline')) {
+              return 'vendor-meshline';
+            }
+            if (id.includes('motion')) {
+              return 'vendor-motion';
+            }
+            if (id.includes('react-dom') || id.includes('react/')) {
+              return 'vendor-react';
+            }
+          }
         }
       }
     }
